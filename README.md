@@ -220,7 +220,7 @@ Rules:
 
 ## Deployment
 
-Recall is live at **https://recall-eta-two.vercel.app**, deployed from the
+Recall is live at **https://recall-ojimz.vercel.app**, deployed from the
 `main` branch of **https://github.com/Ojimz01/RECALL** via the existing Vercel
 GitHub integration.
 
