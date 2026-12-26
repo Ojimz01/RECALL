@@ -131,6 +131,7 @@
 .app-main {
   flex: 1;
   padding: var(--space-7) var(--space-6);
+  background: #f6f5f8;
 }
 
 .page {
@@ -142,6 +143,19 @@
 
 .page__header {
   max-width: 36rem;
+}
+
+.page__header--with-action {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  max-width: none;
+}
+
+.page__header--with-action .btn {
+  flex: none;
 }
 
 .page__title {
@@ -238,6 +252,11 @@
 
   .app-footer {
     padding-inline: var(--space-4);
+  }
+
+  .page__header--with-action .btn {
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
   }
 }
 

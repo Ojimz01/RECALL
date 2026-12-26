@@ -47,9 +47,17 @@ function renderDeckList({ heading, caption, defaultSort, context }) {
   const overallProgress = context.getProgress();
   const state = { query: '', sort: defaultSort };
 
-  const header = el('div', { className: 'page__header' }, [
-    el('h1', { className: 'page__title', text: heading }),
-    el('p', { className: 'page__summary', text: caption }),
+  const header = el('div', { className: 'page__header page__header--with-action' }, [
+    el('div', {}, [
+      el('h1', { className: 'page__title', text: heading }),
+      el('p', { className: 'page__summary', text: caption }),
+    ]),
+    el('button', {
+      type: 'button',
+      className: 'btn btn--primary',
+      onClick: () => context.onNewDeck(),
+      text: 'Create deck',
+    }),
   ]);
 
   const results = el('div', { className: 'deck-results' });

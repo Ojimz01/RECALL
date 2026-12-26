@@ -70,6 +70,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -78,7 +79,7 @@ body {
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--color-text);
-  background-color: var(--color-bg);
+  background-color: #f6f5f8;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -373,7 +374,7 @@ textarea {
   max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-bg);
   box-shadow: var(--shadow-overlay);
   color: var(--color-text);

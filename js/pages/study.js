@@ -127,12 +127,9 @@ export function renderStudy(container, { deckId, ...context }) {
       front: card.front,
       back: card.back,
       revealed,
-      onFlip: () => {
-        revealed = !revealed;
-        errorMessage = '';
-        flashcard.update({ revealed });
-        renderControls();
-      },
+      number: index + 1,
+      deckTitle: deck.title,
+      onFlip: flipCard,
     });
 
     const shuffleButton = el(
@@ -156,6 +153,13 @@ export function renderStudy(container, { deckId, ...context }) {
     );
 
     const controls = el('div', { className: 'study-controls' });
+
+    function flipCard() {
+      revealed = !revealed;
+      errorMessage = '';
+      flashcard.update({ revealed });
+      renderControls();
+    }
 
     function renderControls() {
       const status = results.get(card.id);
@@ -198,10 +202,21 @@ export function renderStudy(container, { deckId, ...context }) {
           ])
         : el('p', {
             className: 'study__hint',
-            text: 'Click the card or press Space to reveal the answer.',
+            text: 'Tap the card, choose Flip card or press Space when focused.',
           });
 
       controls.replaceChildren(
+        el('div', { className: 'study__flip-row' }, [
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'btn btn--primary study__flip',
+              onClick: flipCard,
+            },
+            revealed ? 'Show question' : 'Flip card'
+          ),
+        ]),
         ratingArea,
         el('div', { className: 'study__navigation' }, [
           el(
@@ -273,11 +288,28 @@ export function renderStudy(container, { deckId, ...context }) {
           el('h1', { className: 'page__title study__title', text: deck.title }),
           el('p', {
             className: 'study__position',
+            'aria-live': 'polite',
             text: `Card ${index + 1} of ${order.length}${shuffled ? ' · Shuffled' : ''}`,
           }),
         ]),
         shuffleButton,
       ]),
+      el(
+        'div',
+        {
+          className: 'study__progress',
+          role: 'progressbar',
+          'aria-label': 'Study session progress',
+          'aria-valuemin': '1',
+          'aria-valuemax': String(order.length),
+          'aria-valuenow': String(index + 1),
+          'aria-valuetext': `Card ${index + 1} of ${order.length}`,
+        },
+        el('span', {
+          className: 'study__progress-fill',
+          style: `width: ${((index + 1) / order.length) * 100}%`,
+        })
+      ),
       el('div', { className: 'study__stage' }, [flashcard.element]),
       controls
     );

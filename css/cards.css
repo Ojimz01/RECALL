@@ -25,6 +25,12 @@
 
 .deck-results .empty-state {
   margin-top: var(--space-6);
+  max-width: 40rem;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  box-shadow: 0 3px 12px rgba(30, 29, 40, 0.04);
 }
 
 .progress-line {
@@ -71,6 +77,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
+  box-shadow: 0 2px 6px rgba(30, 29, 40, 0.035);
 }
 
 .card-item__heading {
@@ -128,6 +135,10 @@
 .textarea--card {
   min-height: 5rem;
   line-height: 1.55;
+}
+
+.dialog--card .form {
+  gap: var(--space-5);
 }
 
 /* Deck preview ----------------------------------------------------------- */
@@ -192,6 +203,10 @@
 
   .card-item {
     padding: var(--space-4);
+  }
+
+  .deck-results .empty-state {
+    padding: var(--space-5);
   }
 
   .card-item__heading {

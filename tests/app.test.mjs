@@ -6,6 +6,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { installDomStub, find, findAll } from './dom-stub.mjs';
 
 function createStorageStub(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -62,6 +63,8 @@ test('hash router parses all application routes and rejects bad IDs', () => {
     name: 'study',
     deckId: 'deck_1',
   });
+  assert.equal(router.parseHash('#/generate').name, 'not-found');
+  assert.equal(router.parseHash('#/decks/deck_1/generate').name, 'not-found');
   assert.equal(router.parseHash('#/decks/deck_1/other').name, 'not-found');
   assert.equal(router.parseHash('#/nope').name, 'not-found');
   assert.equal(router.parseHash('#/decks/%E0%A4%A').name, 'not-found');
@@ -360,148 +363,6 @@ test('deleting one deck leaves other decks, cards, records and preferences intac
    UI interaction tests — minimal in-process DOM stub, no dependencies.
    ------------------------------------------------------------------------- */
 
-function installDomStub() {
-  class StubText {
-    constructor(text) {
-      this.nodeType = 3;
-      this.textContent = String(text);
-      this.parentNode = null;
-    }
-  }
-
-  class StubElement {
-    constructor(tagName) {
-      this.nodeType = 1;
-      this.tagName = String(tagName).toUpperCase();
-      this.className = '';
-      this.children = [];
-      this.parentNode = null;
-      this.attributes = Object.create(null);
-      this.listeners = Object.create(null);
-      this.isConnected = true;
-      this.hidden = false;
-      this.value = '';
-      this.open = false;
-    }
-
-    get textContent() {
-      return this.children
-        .map((child) => (child.nodeType === 3 ? child.textContent : child.textContent))
-        .join('');
-    }
-
-    set textContent(value) {
-      this.children = [];
-      const text = new StubText(value ?? '');
-      text.parentNode = this;
-      this.children.push(text);
-    }
-
-    append(...nodes) {
-      for (const node of nodes) {
-        if (node === null || node === undefined || node === false) continue;
-        const child = typeof node === 'string' ? new StubText(node) : node;
-        child.parentNode = this;
-        this.children.push(child);
-      }
-    }
-
-    replaceChildren(...nodes) {
-      this.children = [];
-      this.append(...nodes);
-    }
-
-    setAttribute(name, value) {
-      const normalized = String(value);
-      this.attributes[name] = normalized;
-      if (name === 'hidden') this.hidden = true;
-      if (name === 'value') this.value = normalized;
-    }
-
-    getAttribute(name) {
-      return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null;
-    }
-
-    removeAttribute(name) {
-      delete this.attributes[name];
-      if (name === 'hidden') this.hidden = false;
-    }
-
-    addEventListener(type, handler) {
-      (this.listeners[type] ??= []).push(handler);
-    }
-
-    dispatchEvent(event) {
-      const payload = {
-        target: this,
-        preventDefault() {
-          this.defaultPrevented = true;
-        },
-        ...event,
-      };
-      for (const handler of this.listeners[payload.type] ?? []) handler(payload);
-      return payload;
-    }
-
-    click() {
-      return this.dispatchEvent({ type: 'click' });
-    }
-
-    focus() {
-      document.activeElement = this;
-    }
-
-    showModal() {
-      this.open = true;
-    }
-
-    close() {
-      if (!this.open) return;
-      this.open = false;
-      this.dispatchEvent({ type: 'close' });
-    }
-
-    reset() {
-      for (const node of walk(this)) {
-        if (node.tagName === 'TEXTAREA' || node.tagName === 'INPUT') node.value = '';
-      }
-    }
-
-    requestSubmit() {
-      return this.dispatchEvent({ type: 'submit' });
-    }
-  }
-
-  function walk(root) {
-    const result = [root];
-    for (const child of root.children ?? []) {
-      if (child.nodeType === 1) result.push(...walk(child));
-    }
-    return result;
-  }
-
-  const document = {
-    activeElement: null,
-    createElement: (tag) => new StubElement(tag),
-    createElementNS: (_ns, tag) => new StubElement(tag),
-    createTextNode: (text) => new StubText(text),
-  };
-  document.body = new StubElement('body');
-  document.activeElement = document.body;
-  globalThis.document = document;
-  return { document, walk };
-}
-
-function findAll(root, walk, predicate) {
-  return walk(root).filter(predicate);
-}
-
-function find(root, walk, predicate, description) {
-  const match = findAll(root, walk, predicate)[0];
-  assert.ok(match, `Expected to find ${description}`);
-  return match;
-}
-
 test('every deck card shows an Add cards link to its card manager', async () => {
   const { walk } = installDomStub();
   const [{ createDeckCard }, { renderDecksPage }] = await Promise.all([
@@ -527,6 +388,92 @@ test('every deck card shows an Add cards link to its card manager', async () => 
   const links = findAll(container, walk, (n) => n.className.includes('deck-card__add-cards'));
   assert.equal(links.length, 1);
   assert.equal(links[0].getAttribute('href'), `#/decks/${deck.id}/cards`);
+});
+
+test('study flashcard flips accessible faces and preserves text and card identity', async () => {
+  const { walk } = installDomStub();
+  const { createFlashcard } = await import('../js/components/flashcard.js');
+  const longQuestion = `What does the cell do? ${'A detailed prompt. '.repeat(24)}`;
+  const longAnswer = `The complete explanation. ${'Supporting detail. '.repeat(40)}`;
+  let flips = 0;
+  const flashcard = createFlashcard({
+    front: longQuestion,
+    back: longAnswer,
+    number: 7,
+    deckTitle: 'Cell biology',
+    onFlip: () => { flips += 1; },
+  });
+
+  assert.equal(flashcard.element.tagName, 'BUTTON');
+  assert.equal(flashcard.element.getAttribute('aria-label'), 'Show answer');
+  assert.equal(flashcard.element.getAttribute('aria-pressed'), 'false');
+  const faces = findAll(flashcard.element, walk, (node) => node.className.includes('flashcard__face'));
+  assert.equal(faces.length, 2);
+  assert.equal(faces[0].getAttribute('aria-hidden'), 'false');
+  assert.equal(faces[1].getAttribute('aria-hidden'), 'true');
+  assert.match(flashcard.element.textContent, /question/i);
+  assert.match(flashcard.element.textContent, /answer/i);
+  assert.ok(flashcard.element.textContent.includes(longQuestion));
+  assert.ok(flashcard.element.textContent.includes(longAnswer));
+  assert.ok(flashcard.element.textContent.includes('07'));
+  assert.ok(flashcard.element.textContent.includes('Cell biology'));
+
+  flashcard.element.click();
+  assert.equal(flips, 1);
+  flashcard.update({ revealed: true });
+  assert.equal(flashcard.element.classList.contains('is-revealed'), true);
+  assert.equal(flashcard.element.getAttribute('aria-label'), 'Show question');
+  assert.equal(flashcard.element.getAttribute('aria-pressed'), 'true');
+  assert.equal(faces[0].getAttribute('aria-hidden'), 'true');
+  assert.equal(faces[1].getAttribute('aria-hidden'), 'false');
+});
+
+test('study controls navigate, update progress, flip back and save an explicit rating', async () => {
+  const { walk } = installDomStub();
+  const { renderStudy } = await import('../js/pages/study.js');
+  const deck = deckRepo.addDeck({ title: 'Cell biology' }).deck;
+  const first = cardRepo.addCard({ deckId: deck.id, front: 'What is ATP?', back: 'An energy carrier.' }).card;
+  const longAnswer = `Mitochondria produce ATP. ${'They support cellular energy production. '.repeat(24)}`;
+  const second = cardRepo.addCard({
+    deckId: deck.id,
+    front: 'What is the role of mitochondria?',
+    back: longAnswer,
+  }).card;
+  const container = document.createElement('div');
+
+  renderStudy(container, {
+    deckId: deck.id,
+    getDeckById: deckRepo.getDeckById,
+    getCardsByDeck: cardRepo.getCardsByDeck,
+    getProgress: studyRepo.getProgress,
+    onRateCard: ({ deckId, cardId, rating }) => studyRepo.createStudyResult({ deckId, cardId, rating }),
+  });
+
+  const progress = () => find(container, walk, (node) => node.getAttribute('role') === 'progressbar', 'study progress');
+  const flashcard = () => find(container, walk, (node) => node.classList.contains('flashcard'), 'study flashcard');
+  assert.equal(progress().getAttribute('aria-valuenow'), '1');
+  assert.match(find(container, walk, (node) => node.className === 'study__position', 'card count').textContent, /Card 1 of 2/);
+
+  find(container, walk, (node) => node.textContent === 'Next', 'Next control').click();
+  assert.equal(progress().getAttribute('aria-valuenow'), '2');
+  assert.ok(flashcard().textContent.includes('02'));
+  assert.ok(flashcard().textContent.includes(longAnswer.trim()));
+
+  flashcard().click();
+  assert.equal(flashcard().getAttribute('aria-pressed'), 'true');
+  find(container, walk, (node) => node.classList.contains('study__flip'), 'flip control').click();
+  assert.equal(flashcard().getAttribute('aria-pressed'), 'false');
+  assert.equal(studyRepo.getProgress({ deckId: deck.id }).cardsStudied, 0);
+
+  flashcard().click();
+  find(container, walk, (node) => node.textContent === 'Remembered', 'Remembered rating').click();
+  assert.equal(studyRepo.getProgress({ deckId: deck.id }).cardsStudied, 1);
+  assert.equal(studyRepo.getProgress({ deckId: deck.id }).remembered, 1);
+
+  find(container, walk, (node) => node.textContent === 'Previous', 'Previous control').click();
+  assert.equal(progress().getAttribute('aria-valuenow'), '1');
+  assert.ok(flashcard().textContent.includes(first.front));
+  assert.equal(flashcard().getAttribute('aria-pressed'), 'false');
 });
 
 test('card manager + Add flashcard opens the card dialog with labelled fields, Save Card and Cancel', async () => {
