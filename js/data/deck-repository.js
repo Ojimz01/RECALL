@@ -21,17 +21,23 @@ import {
 
 const SAVE_ERROR = 'Could not save your changes. Check that browser storage is available.';
 
+function validTimestamp(value, fallback) {
+  return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : fallback;
+}
+
 function normalizeDeck(record) {
   if (!record || typeof record !== 'object') return null;
   if (typeof record.id !== 'string' || !record.id.trim()) return null;
-  if (typeof record.title !== 'string' || !record.title.trim()) return null;
+  if (!validateDeckTitle(record.title).valid) return null;
+  if (!validateDeckDescription(record.description).valid) return null;
 
+  const createdAt = validTimestamp(record.createdAt, new Date().toISOString());
   return createDeck({
     id: record.id,
     title: record.title,
     description: typeof record.description === 'string' ? record.description : '',
-    createdAt: typeof record.createdAt === 'string' ? record.createdAt : new Date().toISOString(),
-    updatedAt: typeof record.updatedAt === 'string' ? record.updatedAt : null,
+    createdAt,
+    updatedAt: validTimestamp(record.updatedAt, createdAt),
   });
 }
 
@@ -59,11 +65,14 @@ export function getDecks() {
   if (!Array.isArray(raw)) return [];
 
   const seenIds = new Set();
+  const seenTitles = new Set();
   const decks = [];
   for (const entry of raw) {
     const deck = normalizeDeck(entry);
-    if (!deck || seenIds.has(deck.id)) continue;
+    const titleKey = deck?.title.toLocaleLowerCase();
+    if (!deck || seenIds.has(deck.id) || seenTitles.has(titleKey)) continue;
     seenIds.add(deck.id);
+    seenTitles.add(titleKey);
     decks.push(deck);
   }
   return decks;

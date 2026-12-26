@@ -92,17 +92,8 @@
 
 .card-item__actions {
   display: flex;
-  gap: var(--space-1);
-}
-
-.card-item__action .icon {
-  width: 0.9375rem;
-  height: 0.9375rem;
-}
-
-.card-item__action--danger:hover {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .card-item__sides {
@@ -201,6 +192,10 @@
 
   .card-item {
     padding: var(--space-4);
+  }
+
+  .card-item__heading {
+    flex-wrap: wrap;
   }
 
   .card-editor__header .btn,

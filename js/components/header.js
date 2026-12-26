@@ -26,9 +26,10 @@ export function createHeader({ onToggleSidebar, onNewDeck } = {}) {
     {
       type: 'button',
       className: 'btn btn--primary app-header__new-deck',
+      'aria-label': 'Create deck',
       onClick: () => onNewDeck?.(),
     },
-    [createIcon('plus'), el('span', { text: 'New deck' })]
+    [createIcon('plus'), el('span', { text: 'Create deck' })]
   );
 
   const element = el('header', { className: 'app-header' }, [

@@ -181,7 +181,13 @@ const pageContext = {
   },
   onDeleteCard: (deck, card) => {
     closeSidebar();
-    deleteDialog.open({ kind: 'card', id: card.id, deckId: deck.id, name: deck.title });
+    deleteDialog.open({
+      kind: 'card',
+      id: card.id,
+      deckId: deck.id,
+      name: deck.title,
+      detail: card.front.split('\n')[0],
+    });
   },
 };
 
@@ -278,7 +284,7 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-globalThis.matchMedia?.('(min-width: 56rem)').addEventListener('change', (event) => {
+globalThis.matchMedia?.('(min-width: 56rem)')?.addEventListener?.('change', (event) => {
   if (event.matches) closeSidebar();
 });
 

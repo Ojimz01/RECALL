@@ -48,10 +48,10 @@ export function renderDeckDetails(container, { deckId, ...context }) {
 
   const actions = el('div', { className: 'deck-detail__actions' }, [
     cardCount > 0
-      ? el('a', { className: 'btn btn--secondary', href: studyUrl }, 'Study deck')
+      ? el('a', { className: 'btn btn--primary', href: studyUrl }, 'Start studying')
       : null,
     el('a', { className: 'btn btn--secondary', href: cardsUrl },
-      cardCount > 0 ? 'Manage cards' : 'Cards'
+      cardCount > 0 ? 'Manage flashcards' : 'Add flashcards'
     ),
     el(
       'button',
@@ -79,7 +79,7 @@ export function renderDeckDetails(container, { deckId, ...context }) {
           }),
           el('p', {
             className: 'empty-state__text',
-            text: 'Add a question or term on the front and an answer or explanation on the back. Line breaks are kept.',
+            text: 'Add a question or term on the front and an answer or explanation on the back. Line breaks are kept. Once you have one card, you can start studying.',
           }),
           el(
             'button',
@@ -88,7 +88,7 @@ export function renderDeckDetails(container, { deckId, ...context }) {
               className: 'btn btn--primary',
               onClick: () => context.onNewCard(deck),
             },
-            '+ Create your first card'
+            'Add your first flashcard'
           ),
         ])
       : el('section', { className: 'deck-preview', 'aria-labelledby': 'deck-preview-title' }, [
@@ -120,19 +120,17 @@ export function renderDeckDetails(container, { deckId, ...context }) {
               className: 'btn btn--primary',
               onClick: () => context.onNewCard(deck),
             },
-            '+ New Card'
+            'Add flashcard'
           ),
         ]),
         deck.description
           ? el('p', { className: 'deck-detail__description', text: deck.description })
           : null,
         el('p', { className: 'deck-detail__facts', text: facts.join(' · ') }),
-        progress.cardsStudied > 0
-          ? el('p', {
-              className: 'progress-line progress-line--detail',
-              text: `${progress.cardsStudied} studied · ${progress.remembered} remembered · ${progress.reviewAgain} review again`,
-            })
-          : null,
+        el('p', {
+          className: 'progress-line progress-line--detail',
+          text: `Study progress · ${progress.cardsStudied} studied · ${progress.remembered} remembered · ${progress.reviewAgain} review again`,
+        }),
         actions,
         cardPreview,
       ]),

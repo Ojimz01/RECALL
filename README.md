@@ -154,6 +154,15 @@ records, progress derivation, cleanup, corrupt storage and unavailable storage.
 | `#/decks/:id/cards` | Card manager — all cards, create/edit/delete |
 | `#/decks/:id/study` | Study session — flip, navigate, shuffle, rate and summary |
 
+## Quick start
+
+1. Click **Create deck** in the header or empty state and give it a title.
+2. Open the deck and click **Add flashcard** to add front and back text.
+3. Click **Start studying**, flip each card (click or press Space), then choose
+   **Remembered** or **Review again**.
+4. Check **Study progress** on the dashboard or deck pages; counts come from
+   your saved reviews and update after a refresh.
+
 ## Design system
 
 Defined as CSS custom properties in `css/style.css`:
@@ -209,19 +218,20 @@ Rules:
 - **Session state is in memory:** refreshing during a study session returns to
   a fresh session; saved study records and progress remain intact.
 
-## Deployment preparation (not deployed)
+## Deployment
 
-The project is ready to be served as a static site, but **deployment has not
-been performed and is intentionally left for separate approval**.
+Recall is live at **https://recall-eta-two.vercel.app**, deployed from the
+`main` branch of **https://github.com/Ojimz01/RECALL** via the existing Vercel
+GitHub integration.
 
 - All asset paths in `index.html` are relative (`./css/...`, `./js/...`,
   `./assets/...`), so serving the `RECALL/` folder as the site root works.
 - Hash routing means the browser never sends `#/...` to the server; refreshing
   any route requests `/` (`index.html`), so no rewrite rules are needed.
-- No `vercel.json` is included because it is not necessary for a plain static
-  site with hash routing.
-- When approved, Vercel can import the repository with **Framework Preset:
-  Other**, **Build Command:** empty, **Output Directory:** `.` (root), and no
-  environment variables. `npm run dev` remains for local development only.
+- No `vercel.json` is needed for a plain static site with hash routing.
+- Vercel uses **Framework Preset: Other**, **Build Command:** empty,
+  **Output Directory:** `.` (root), and no environment variables.
+  `npm run dev` remains for local development only.
+- Pushing to `main` triggers the existing Vercel deployment automatically.
 - LocalStorage is per-origin: data created on `127.0.0.1:5173` will not appear
-  on a deployed domain.
+  on the deployed domain, and vice versa.

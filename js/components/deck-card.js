@@ -1,6 +1,7 @@
 /**
  * Deck card component.
- * Shows the deck title, optional description, card count and actions.
+ * Shows the deck title, optional description, card count, progress and
+ * clearly labelled edit/delete actions.
  */
 
 import { el, createIcon } from '../utils/dom.js';
@@ -17,24 +18,24 @@ export function createDeckCard({ deck, cardCount = 0, progress = null, onEdit, o
     'button',
     {
       type: 'button',
-      className: 'icon-btn deck-card__action',
-      'aria-label': `Edit ${deck.title}`,
-      title: 'Edit deck',
+      className: 'action-btn deck-card__action',
+      'aria-label': `Edit deck ${deck.title}`,
+      title: `Edit ${deck.title}`,
       onClick: () => onEdit?.(deck),
     },
-    [createIcon('pencil')]
+    [createIcon('pencil'), el('span', { text: 'Edit deck' })]
   );
 
   const deleteButton = el(
     'button',
     {
       type: 'button',
-      className: 'icon-btn deck-card__action deck-card__action--danger',
-      'aria-label': `Delete ${deck.title}`,
-      title: 'Delete deck',
+      className: 'action-btn action-btn--danger deck-card__action',
+      'aria-label': `Delete deck ${deck.title}`,
+      title: `Delete ${deck.title}`,
       onClick: () => onDelete?.(deck),
     },
-    [createIcon('trash')]
+    [createIcon('trash'), el('span', { text: 'Delete deck' })]
   );
 
   const updatedText = formatDate(deck.updatedAt);
@@ -45,7 +46,6 @@ export function createDeckCard({ deck, cardCount = 0, progress = null, onEdit, o
     [
       el('div', { className: 'deck-card__heading' }, [
         el('h3', {}, titleLink),
-        el('div', { className: 'deck-card__actions' }, [editButton, deleteButton]),
       ]),
       deck.description
         ? el('p', { className: 'deck-card__description', text: deck.description })
@@ -65,6 +65,7 @@ export function createDeckCard({ deck, cardCount = 0, progress = null, onEdit, o
             text: `${progress.cardsStudied} studied · ${progress.remembered} remembered · ${progress.reviewAgain} review again`,
           })
         : null,
+      el('div', { className: 'deck-card__actions' }, [editButton, deleteButton]),
     ]
   );
 }

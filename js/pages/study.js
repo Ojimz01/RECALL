@@ -142,9 +142,10 @@ export function renderStudy(container, { deckId, ...context }) {
         className: 'btn btn--secondary study__shuffle',
         'aria-pressed': String(shuffled),
         onClick: () => {
+          // Keep the current card in view so a shuffle never loses the user's place.
+          const currentCardId = order[index]?.id;
           order = shuffle(order);
-          index = 0;
-          revealed = false;
+          index = Math.max(0, order.findIndex((card) => card.id === currentCardId));
           shuffled = true;
           errorMessage = '';
           renderSession();
@@ -294,7 +295,12 @@ export function renderStudy(container, { deckId, ...context }) {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName)) return;
     if (document.querySelector('dialog[open]')) return;
 
-    if (event.key === 'ArrowLeft' && index > 0) {
+    if (event.key === ' ' || event.key === 'Enter') {
+      // Focused buttons/links handle Space/Enter natively; avoid flipping twice.
+      if (event.target?.closest?.('button, a, input, textarea, select')) return;
+      event.preventDefault();
+      phase.querySelector('.flashcard')?.click();
+    } else if (event.key === 'ArrowLeft' && index > 0) {
       event.preventDefault();
       index -= 1;
       revealed = false;

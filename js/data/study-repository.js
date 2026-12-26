@@ -23,9 +23,7 @@ function normalizeRecord(record, cardsById, validDeckIds) {
   if (typeof record.id !== 'string' || !record.id.trim()) return null;
   if (typeof record.deckId !== 'string' || !validDeckIds.has(record.deckId)) return null;
   if (typeof record.cardId !== 'string') return null;
-  if (typeof record.reviewedAt !== 'string' || Number.isNaN(Date.parse(record.reviewedAt))) {
-    return null;
-  }
+  if (!isValidTimestamp(record.reviewedAt)) return null;
 
   const card = cardsById.get(record.cardId);
   if (!card || card.deckId !== record.deckId) return null;

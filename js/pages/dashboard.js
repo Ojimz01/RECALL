@@ -72,12 +72,26 @@ function renderDeckList({ heading, caption, defaultSort, context }) {
           }),
           el('p', {
             className: 'empty-state__text',
-            text: 'Start with a title. You can add cards to it once it exists.',
+            text: 'Recall keeps your flashcards in this browser. Start with one deck, then build it up.',
           }),
+          el(
+            'ol',
+            { className: 'quick-start' },
+            [
+              ['Create deck', 'Give it a title and an optional description.'],
+              ['Add flashcard', 'Write a question on the front and an answer on the back.'],
+              ['Start studying', 'Flip each card, rate how you did and track your progress.'],
+            ].map(([step, text]) =>
+              el('li', {}, [
+                el('strong', { text: step }),
+                el('span', { text: ` — ${text}` }),
+              ])
+            )
+          ),
           el(
             'button',
             { type: 'button', className: 'btn btn--primary', onClick: () => context.onNewDeck() },
-            'New deck'
+            'Create deck'
           ),
         ])
       );
@@ -135,12 +149,10 @@ function renderDeckList({ heading, caption, defaultSort, context }) {
         text: `${plural(sorted.length, 'deck')} · ${plural(totalCards, 'card')}`,
       }),
       grid,
-      overallProgress.cardsStudied > 0
-        ? el('p', {
-            className: 'progress-line',
-            text: `Study progress · ${formatProgress(overallProgress)}`,
-          })
-        : null
+      el('p', {
+        className: 'progress-line',
+        text: `Study progress · ${formatProgress(overallProgress)}`,
+      })
     );
   }
 

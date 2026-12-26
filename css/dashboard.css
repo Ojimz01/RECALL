@@ -242,12 +242,18 @@
 }
 
 @media (max-width: 40rem) {
-  .app-header__new-deck span {
-    display: none;
+  .app-header__inner {
+    gap: var(--space-2);
   }
 
   .app-header__new-deck {
     padding-inline: var(--space-3);
+    font-size: 0.8125rem;
+  }
+
+  .app-header__new-deck .icon {
+    width: 0.875rem;
+    height: 0.875rem;
   }
 }
 

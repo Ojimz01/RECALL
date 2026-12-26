@@ -81,6 +81,7 @@ export function createDeckFormDialog({ onSubmit }) {
 
   let mode = 'create';
   let deckId = null;
+  let returnFocusTo = null;
 
   function setError(message) {
     errorNode.textContent = message ?? '';
@@ -90,17 +91,23 @@ export function createDeckFormDialog({ onSubmit }) {
   }
 
   function open({ mode: nextMode = 'create', deck = null } = {}) {
+    returnFocusTo = document.activeElement;
     mode = nextMode;
     deckId = deck?.id ?? null;
     form.reset();
     setError('');
     titleInput.value = deck?.title ?? '';
     descriptionInput.value = deck?.description ?? '';
-    dialogTitle.textContent = mode === 'edit' ? 'Edit deck' : 'Create a deck';
+    dialogTitle.textContent = mode === 'edit' ? 'Edit deck' : 'Create deck';
     submitButton.textContent = mode === 'edit' ? 'Save changes' : 'Create deck';
     dialog.showModal();
     titleInput.focus();
   }
+
+  dialog.addEventListener('close', () => {
+    if (returnFocusTo?.isConnected) returnFocusTo.focus();
+    returnFocusTo = null;
+  });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -158,6 +165,13 @@ export function createDeleteDialog({ onConfirm } = {}) {
   });
 
   let target = null;
+  let returnFocusTo = null;
+  const cancelButton = el('button', {
+    type: 'button',
+    className: 'btn btn--secondary',
+    text: 'Cancel',
+    onClick: () => dialog.close(),
+  });
 
   const dialog = el(
     'dialog',
@@ -168,25 +182,21 @@ export function createDeleteDialog({ onConfirm } = {}) {
         message,
         errorNode,
         hint,
-        el('div', { className: 'dialog__footer' }, [
-          el('button', {
-            type: 'button',
-            className: 'btn btn--secondary',
-            text: 'Cancel',
-            onClick: () => dialog.close(),
-          }),
-          confirmButton,
-        ]),
+        el('div', { className: 'dialog__footer' }, [cancelButton, confirmButton]),
       ]),
     ]
   );
 
-  function open({ kind = 'deck', id, deckId = null, name = '' } = {}) {
+  function open({ kind = 'deck', id, deckId = null, name = '', detail = '' } = {}) {
+    returnFocusTo = document.activeElement;
     target = { kind, id, deckId };
     if (kind === 'card') {
+      const preview = detail.length > 80 ? `${detail.slice(0, 79)}…` : detail;
       title.textContent = 'Delete card?';
       message.replaceChildren(
-        'Are you sure you want to delete this card from ',
+        'Are you sure you want to delete ',
+        preview ? el('strong', { text: `"${preview}"` }) : 'this card',
+        ' from ',
         el('strong', { text: name }),
         '?'
       );
@@ -200,7 +210,13 @@ export function createDeleteDialog({ onConfirm } = {}) {
     }
     errorNode.hidden = true;
     dialog.showModal();
+    cancelButton.focus();
   }
+
+  dialog.addEventListener('close', () => {
+    if (returnFocusTo?.isConnected) returnFocusTo.focus();
+    returnFocusTo = null;
+  });
 
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();

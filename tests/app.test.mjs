@@ -262,3 +262,96 @@ test('unavailable storage reports failure without throwing', () => {
   assert.deepEqual(studyRepo.getStudyRecords(), []);
   installStorage(storage);
 });
+
+test('routing tolerates trailing slashes and preserves encoded deck IDs', () => {
+  assert.deepEqual(router.parseHash('#/decks/deck_1/'), {
+    name: 'deck-details',
+    deckId: 'deck_1',
+  });
+  assert.deepEqual(router.parseHash('#/decks/deck%201/cards/'), {
+    name: 'cards',
+    deckId: 'deck 1',
+  });
+  assert.deepEqual(router.parseHash('#/decks/deck_1/study/'), {
+    name: 'study',
+    deckId: 'deck_1',
+  });
+});
+
+test('corrupt deck dates, oversized text and duplicate titles are ignored on read', () => {
+  storage.setItem(
+    'recall:decks',
+    JSON.stringify([
+      { id: 'd1', title: 'Valid', createdAt: 'not-a-date', updatedAt: 'also-bad' },
+      { id: 'd2', title: 'valid', createdAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'd3', title: 'x'.repeat(121) },
+      { id: 'd4', title: 'Good', description: 'y'.repeat(281) },
+    ])
+  );
+
+  const decks = deckRepo.getDecks();
+  assert.equal(decks.length, 1);
+  assert.equal(decks[0].id, 'd1');
+  assert.equal(Number.isNaN(Date.parse(decks[0].createdAt)), false);
+  assert.equal(Number.isNaN(Date.parse(decks[0].updatedAt)), false);
+  assert.equal(decks[0].createdAt, decks[0].updatedAt);
+});
+
+test('validation enforces documented length limits', () => {
+  assert.equal(validation.validateDeckTitle('x'.repeat(120)).valid, true);
+  assert.equal(validation.validateDeckTitle('x'.repeat(121)).valid, false);
+  assert.equal(validation.validateDeckDescription('y'.repeat(280)).valid, true);
+  assert.equal(validation.validateDeckDescription('y'.repeat(281)).valid, false);
+  assert.equal(validation.validateCardSide('z'.repeat(2000), 'Front').valid, true);
+  assert.equal(validation.validateCardSide('z'.repeat(2001), 'Front').valid, false);
+});
+
+test('latest valid review determines current status, and corrupt JSON is safe', () => {
+  storage.setItem('recall:study-records', '{not valid json');
+  assert.deepEqual(studyRepo.getStudyRecords(), []);
+  assert.deepEqual(studyRepo.getProgress(), {
+    cardsStudied: 0,
+    remembered: 0,
+    reviewAgain: 0,
+    totalReviews: 0,
+  });
+
+  const deck = deckRepo.addDeck({ title: 'Deck' }).deck;
+  const card = cardRepo.addCard({ deckId: deck.id, front: 'Q', back: 'A' }).card;
+  storage.setItem(
+    'recall:study-records',
+    JSON.stringify([
+      { id: 'r1', deckId: deck.id, cardId: card.id, rating: 'again', reviewedAt: '2026-01-01T00:00:00.000Z' },
+      { id: 'r2', deckId: deck.id, cardId: card.id, rating: 'remembered', reviewedAt: '2026-01-03T00:00:00.000Z' },
+      { id: 'r3', deckId: deck.id, cardId: card.id, rating: 'again', reviewedAt: '2026-01-02T00:00:00.000Z' },
+      { id: 'r4', deckId: deck.id, cardId: card.id, rating: 'remembered', reviewedAt: 'bad-timestamp' },
+    ])
+  );
+
+  assert.equal(studyRepo.getStudyRecords().length, 3);
+  assert.deepEqual(studyRepo.getProgress({ deckId: deck.id }), {
+    cardsStudied: 1,
+    remembered: 1,
+    reviewAgain: 0,
+    totalReviews: 3,
+  });
+  assert.equal(storage.snapshot()['unrelated:keep'], 'untouched');
+});
+
+test('deleting one deck leaves other decks, cards, records and preferences intact', () => {
+  storage.setItem('recall:preferences', JSON.stringify({ theme: 'light' }));
+  const first = deckRepo.addDeck({ title: 'First' }).deck;
+  const second = deckRepo.addDeck({ title: 'Second' }).deck;
+  const firstCard = cardRepo.addCard({ deckId: first.id, front: 'Q1', back: 'A1' }).card;
+  const secondCard = cardRepo.addCard({ deckId: second.id, front: 'Q2', back: 'A2' }).card;
+  studyRepo.createStudyResult({ deckId: first.id, cardId: firstCard.id, rating: 'remembered' });
+  studyRepo.createStudyResult({ deckId: second.id, cardId: secondCard.id, rating: 'again' });
+
+  assert.equal(deckRepo.deleteDeck(first.id).ok, true);
+  assert.deepEqual(deckRepo.getDecks().map((deck) => deck.title), ['Second']);
+  assert.deepEqual(cardRepo.getCardsByDeck(second.id).map((card) => card.id), [secondCard.id]);
+  assert.equal(studyRepo.getStudyRecords().length, 1);
+  assert.equal(studyRepo.getStudyRecords()[0].cardId, secondCard.id);
+  assert.deepEqual(studyRepo.getProgress({ deckId: first.id }).cardsStudied, 0);
+  assert.equal(storage.snapshot()['recall:preferences'], '{"theme":"light"}');
+});

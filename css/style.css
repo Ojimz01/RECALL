@@ -182,6 +182,15 @@ textarea {
   background: var(--color-accent-strong);
 }
 
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .btn--secondary {
   border-color: var(--color-border);
   background: var(--color-bg);
@@ -238,8 +247,44 @@ textarea {
   color: var(--color-text);
 }
 
-.icon-btn--danger:hover,
-.deck-card__action--danger:hover {
+.icon-btn--danger:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* Quiet labelled actions used on deck and card rows. */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition);
+}
+
+.action-btn .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.action-btn:hover {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.action-btn--danger:hover {
+  border-color: #fecaca;
   background: var(--color-danger-soft);
   color: var(--color-danger);
 }
@@ -313,7 +358,7 @@ textarea {
 
 .dialog {
   width: min(27rem, calc(100vw - 2rem));
-  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -420,6 +465,20 @@ textarea {
   margin-top: var(--space-5);
 }
 
+.quick-start {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.quick-start strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
 .quiet-note {
   margin-top: var(--space-5);
   padding-top: var(--space-4);
@@ -456,8 +515,13 @@ textarea {
 
   .btn,
   .icon-btn,
+  .action-btn,
   .input,
   .textarea {
     transition: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
   }
 }

@@ -1,6 +1,7 @@
 /**
  * Single card row in the deck's card list.
- * Shows both sides with line breaks intact and deck-scoped edit/delete actions.
+ * Shows both sides with line breaks intact and deck-scoped,
+ * clearly labelled edit/delete actions.
  */
 
 import { el, createIcon } from '../utils/dom.js';
@@ -12,24 +13,24 @@ export function createCardItem({ card, deckTitle, number, onEdit, onDelete } = {
     'button',
     {
       type: 'button',
-      className: 'icon-btn card-item__action',
+      className: 'action-btn card-item__action',
       'aria-label': `Edit ${label}`,
-      title: 'Edit card',
+      title: `Edit ${label}`,
       onClick: () => onEdit?.(card),
     },
-    [createIcon('pencil')]
+    [createIcon('pencil'), el('span', { text: 'Edit card' })]
   );
 
   const deleteButton = el(
     'button',
     {
       type: 'button',
-      className: 'icon-btn card-item__action card-item__action--danger',
+      className: 'action-btn action-btn--danger card-item__action',
       'aria-label': `Delete ${label}`,
-      title: 'Delete card',
+      title: `Delete ${label}`,
       onClick: () => onDelete?.(card),
     },
-    [createIcon('trash')]
+    [createIcon('trash'), el('span', { text: 'Delete card' })]
   );
 
   return el(

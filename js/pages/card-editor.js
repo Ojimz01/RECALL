@@ -42,9 +42,11 @@ export function renderCardEditor(container, { deckId, ...context }) {
     el(
       'button',
       { type: 'button', className: 'btn btn--primary', onClick: () => context.onNewCard(deck) },
-      '+ New Card'
+      'Add flashcard'
     ),
-    cards.length > 0 ? el('a', { className: 'btn btn--secondary', href: studyUrl }, 'Study deck') : null,
+    cards.length > 0
+      ? el('a', { className: 'btn btn--secondary', href: studyUrl }, 'Start studying')
+      : null,
   ]);
 
   const content =
@@ -57,7 +59,7 @@ export function renderCardEditor(container, { deckId, ...context }) {
           }),
           el('p', {
             className: 'empty-state__text',
-            text: 'Add a question or term on the front and an answer or explanation on the back. Line breaks are kept.',
+            text: 'Add a question or term on the front and an answer or explanation on the back. Line breaks are kept. Once you have one card, you can start studying.',
           }),
           el(
             'button',
@@ -66,7 +68,7 @@ export function renderCardEditor(container, { deckId, ...context }) {
               className: 'btn btn--primary',
               onClick: () => context.onNewCard(deck),
             },
-            '+ Create your first card'
+            'Add your first flashcard'
           ),
         ])
       : el(
@@ -96,12 +98,10 @@ export function renderCardEditor(container, { deckId, ...context }) {
         ]),
         actions,
       ]),
-      progress.cardsStudied > 0
-        ? el('p', {
-            className: 'progress-line',
-            text: `Study progress · ${progress.cardsStudied} studied · ${progress.remembered} remembered · ${progress.reviewAgain} review again`,
-          })
-        : null,
+      el('p', {
+        className: 'progress-line',
+        text: `Study progress · ${progress.cardsStudied} studied · ${progress.remembered} remembered · ${progress.reviewAgain} review again`,
+      }),
       content,
     ])
   );

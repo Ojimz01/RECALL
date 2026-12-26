@@ -40,7 +40,7 @@ export function createCardFormDialog({ onSubmit }) {
   const submitButton = el('button', {
     type: 'submit',
     className: 'btn btn--primary',
-    text: 'Save Card',
+    text: 'Add flashcard',
   });
 
   const form = el('form', { className: 'form', novalidate: true }, [
@@ -83,6 +83,7 @@ export function createCardFormDialog({ onSubmit }) {
   let mode = 'create';
   let deckId = null;
   let cardId = null;
+  let returnFocusTo = null;
 
   function setError(message) {
     errorNode.textContent = message ?? '';
@@ -92,6 +93,7 @@ export function createCardFormDialog({ onSubmit }) {
   }
 
   function open({ mode: nextMode = 'create', deck, card = null } = {}) {
+    returnFocusTo = document.activeElement;
     mode = nextMode;
     deckId = deck?.id ?? card?.deckId ?? null;
     cardId = card?.id ?? null;
@@ -99,11 +101,16 @@ export function createCardFormDialog({ onSubmit }) {
     setError('');
     frontInput.value = card?.front ?? '';
     backInput.value = card?.back ?? '';
-    dialogTitle.textContent = mode === 'edit' ? 'Edit card' : `New card in ${deck?.title ?? 'deck'}`;
-    submitButton.textContent = mode === 'edit' ? 'Save changes' : 'Save Card';
+    dialogTitle.textContent = mode === 'edit' ? 'Edit card' : `Add flashcard to ${deck?.title ?? 'deck'}`;
+    submitButton.textContent = mode === 'edit' ? 'Save changes' : 'Add flashcard';
     dialog.showModal();
     frontInput.focus();
   }
+
+  dialog.addEventListener('close', () => {
+    if (returnFocusTo?.isConnected) returnFocusTo.focus();
+    returnFocusTo = null;
+  });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
