@@ -355,3 +355,327 @@ test('deleting one deck leaves other decks, cards, records and preferences intac
   assert.deepEqual(studyRepo.getProgress({ deckId: first.id }).cardsStudied, 0);
   assert.equal(storage.snapshot()['recall:preferences'], '{"theme":"light"}');
 });
+
+/* -------------------------------------------------------------------------
+   UI interaction tests — minimal in-process DOM stub, no dependencies.
+   ------------------------------------------------------------------------- */
+
+function installDomStub() {
+  class StubText {
+    constructor(text) {
+      this.nodeType = 3;
+      this.textContent = String(text);
+      this.parentNode = null;
+    }
+  }
+
+  class StubElement {
+    constructor(tagName) {
+      this.nodeType = 1;
+      this.tagName = String(tagName).toUpperCase();
+      this.className = '';
+      this.children = [];
+      this.parentNode = null;
+      this.attributes = Object.create(null);
+      this.listeners = Object.create(null);
+      this.isConnected = true;
+      this.hidden = false;
+      this.value = '';
+      this.open = false;
+    }
+
+    get textContent() {
+      return this.children
+        .map((child) => (child.nodeType === 3 ? child.textContent : child.textContent))
+        .join('');
+    }
+
+    set textContent(value) {
+      this.children = [];
+      const text = new StubText(value ?? '');
+      text.parentNode = this;
+      this.children.push(text);
+    }
+
+    append(...nodes) {
+      for (const node of nodes) {
+        if (node === null || node === undefined || node === false) continue;
+        const child = typeof node === 'string' ? new StubText(node) : node;
+        child.parentNode = this;
+        this.children.push(child);
+      }
+    }
+
+    replaceChildren(...nodes) {
+      this.children = [];
+      this.append(...nodes);
+    }
+
+    setAttribute(name, value) {
+      const normalized = String(value);
+      this.attributes[name] = normalized;
+      if (name === 'hidden') this.hidden = true;
+      if (name === 'value') this.value = normalized;
+    }
+
+    getAttribute(name) {
+      return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null;
+    }
+
+    removeAttribute(name) {
+      delete this.attributes[name];
+      if (name === 'hidden') this.hidden = false;
+    }
+
+    addEventListener(type, handler) {
+      (this.listeners[type] ??= []).push(handler);
+    }
+
+    dispatchEvent(event) {
+      const payload = {
+        target: this,
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+        ...event,
+      };
+      for (const handler of this.listeners[payload.type] ?? []) handler(payload);
+      return payload;
+    }
+
+    click() {
+      return this.dispatchEvent({ type: 'click' });
+    }
+
+    focus() {
+      document.activeElement = this;
+    }
+
+    showModal() {
+      this.open = true;
+    }
+
+    close() {
+      if (!this.open) return;
+      this.open = false;
+      this.dispatchEvent({ type: 'close' });
+    }
+
+    reset() {
+      for (const node of walk(this)) {
+        if (node.tagName === 'TEXTAREA' || node.tagName === 'INPUT') node.value = '';
+      }
+    }
+
+    requestSubmit() {
+      return this.dispatchEvent({ type: 'submit' });
+    }
+  }
+
+  function walk(root) {
+    const result = [root];
+    for (const child of root.children ?? []) {
+      if (child.nodeType === 1) result.push(...walk(child));
+    }
+    return result;
+  }
+
+  const document = {
+    activeElement: null,
+    createElement: (tag) => new StubElement(tag),
+    createElementNS: (_ns, tag) => new StubElement(tag),
+    createTextNode: (text) => new StubText(text),
+  };
+  document.body = new StubElement('body');
+  document.activeElement = document.body;
+  globalThis.document = document;
+  return { document, walk };
+}
+
+function findAll(root, walk, predicate) {
+  return walk(root).filter(predicate);
+}
+
+function find(root, walk, predicate, description) {
+  const match = findAll(root, walk, predicate)[0];
+  assert.ok(match, `Expected to find ${description}`);
+  return match;
+}
+
+test('every deck card shows an Add cards link to its card manager', async () => {
+  const { walk } = installDomStub();
+  const [{ createDeckCard }, { renderDecksPage }] = await Promise.all([
+    import('../js/components/deck-card.js'),
+    import('../js/pages/dashboard.js'),
+  ]);
+  const deck = deckRepo.addDeck({ title: 'Biology' }).deck;
+
+  const card = createDeckCard({ deck, cardCount: 0 });
+  const addCards = find(card, walk, (n) => n.className.includes('deck-card__add-cards'), 'Add cards link');
+  assert.equal(addCards.tagName, 'A');
+  assert.match(addCards.textContent, /Add cards/);
+  assert.equal(addCards.getAttribute('href'), `#/decks/${deck.id}/cards`);
+  assert.equal(addCards.getAttribute('aria-label'), 'Add cards to Biology');
+
+  const container = document.createElement('div');
+  renderDecksPage(container, {
+    getDecks: deckRepo.getDecks,
+    getCardCountsByDeck: deckRepo.getCardCountsByDeck,
+    getProgressByDeck: studyRepo.getProgressByDeck,
+    getProgress: studyRepo.getProgress,
+  });
+  const links = findAll(container, walk, (n) => n.className.includes('deck-card__add-cards'));
+  assert.equal(links.length, 1);
+  assert.equal(links[0].getAttribute('href'), `#/decks/${deck.id}/cards`);
+});
+
+test('card manager + Add flashcard opens the card dialog with labelled fields, Save Card and Cancel', async () => {
+  const { walk } = installDomStub();
+  const [{ renderCardEditor }, { createCardFormDialog }] = await Promise.all([
+    import('../js/pages/card-editor.js'),
+    import('../js/components/card-dialog.js'),
+  ]);
+  const deck = deckRepo.addDeck({ title: 'Biology' }).deck;
+  const submitted = [];
+  let dialog;
+  dialog = createCardFormDialog({
+    onSubmit: (payload) => {
+      submitted.push(payload);
+      return { ok: true };
+    },
+  });
+
+  const container = document.createElement('div');
+  renderCardEditor(container, {
+    deckId: deck.id,
+    getDeckById: deckRepo.getDeckById,
+    getCardsByDeck: cardRepo.getCardsByDeck,
+    getProgress: studyRepo.getProgress,
+    onNewCard: (selected) => dialog.open({ mode: 'create', deck: selected }),
+    onEditCard: () => {},
+    onDeleteCard: () => {},
+  });
+
+  const addButton = find(container, walk, (n) => n.className.includes('card-editor__add-card'), '+ Add flashcard button');
+  assert.equal(addButton.textContent.trim(), '+ Add flashcard');
+  addButton.click();
+  assert.equal(dialog.element.open, true);
+
+  const labels = findAll(dialog.element, walk, (n) => n.tagName === 'LABEL').map((n) => n.textContent);
+  assert.ok(labels.includes('Front (question)'));
+  assert.ok(labels.includes('Back (answer)'));
+
+  const inputs = findAll(dialog.element, walk, (n) => n.tagName === 'TEXTAREA');
+  assert.equal(inputs.length, 2);
+  inputs[0].value = 'What is ATP?';
+  inputs[1].value = 'An energy-carrying molecule';
+
+  const buttons = findAll(dialog.element, walk, (n) => n.tagName === 'BUTTON');
+  assert.ok(buttons.some((b) => b.textContent === 'Save Card'));
+  assert.ok(buttons.some((b) => b.textContent === 'Cancel'));
+
+  find(dialog.element, walk, (n) => n.tagName === 'FORM', 'card form').requestSubmit();
+  assert.equal(dialog.element.open, false);
+  assert.deepEqual(submitted, [
+    { mode: 'create', deckId: deck.id, cardId: null, front: 'What is ATP?', back: 'An energy-carrying molecule' },
+  ]);
+
+  // Cancel closes without submitting.
+  addButton.click();
+  find(dialog.element, walk, (n) => n.textContent === 'Cancel', 'Cancel button').click();
+  assert.equal(dialog.element.open, false);
+  assert.equal(submitted.length, 1);
+});
+
+test('saving, editing and deleting cards updates the card list and count immediately', async () => {
+  const { walk } = installDomStub();
+  const [{ renderCardEditor }, { createCardFormDialog }, { createDeleteDialog }] = await Promise.all([
+    import('../js/pages/card-editor.js'),
+    import('../js/components/card-dialog.js'),
+    import('../js/components/deck-dialog.js'),
+  ]);
+  const deck = deckRepo.addDeck({ title: 'Biology' }).deck;
+  const container = document.createElement('div');
+
+  const cardDialog = createCardFormDialog({
+    onSubmit: ({ mode, deckId, cardId, front, back }) => {
+      const result = mode === 'edit'
+        ? cardRepo.updateCard(cardId, { deckId, front, back })
+        : cardRepo.addCard({ deckId, front, back });
+      if (result.ok) render();
+      return result;
+    },
+  });
+  const deleteDialog = createDeleteDialog({
+    onConfirm: ({ kind, id, deckId }) => {
+      const result = kind === 'card'
+        ? cardRepo.deleteCard(id, { deckId })
+        : deckRepo.deleteDeck(id);
+      if (result.ok) render();
+      return result;
+    },
+  });
+
+  function render() {
+    renderCardEditor(container, {
+      deckId: deck.id,
+      getDeckById: deckRepo.getDeckById,
+      getCardsByDeck: cardRepo.getCardsByDeck,
+      getProgress: studyRepo.getProgress,
+      onNewCard: (selected) => cardDialog.open({ mode: 'create', deck: selected }),
+      onEditCard: (selected, card) => cardDialog.open({ mode: 'edit', deck: selected, card }),
+      onDeleteCard: (selected, card) =>
+        deleteDialog.open({ kind: 'card', id: card.id, deckId: selected.id, name: selected.title, detail: card.front }),
+    });
+  }
+
+  function saveCard(front, back) {
+    find(container, walk, (n) => n.className.includes('card-editor__add-card'), '+ Add flashcard').click();
+    const inputs = findAll(cardDialog.element, walk, (n) => n.tagName === 'TEXTAREA');
+    inputs[0].value = front;
+    inputs[1].value = back;
+    find(cardDialog.element, walk, (n) => n.tagName === 'FORM', 'card form').requestSubmit();
+  }
+
+  function cardSummary() {
+    return find(container, walk, (n) => n.className === 'page__summary', 'card count summary').textContent;
+  }
+
+  render();
+  assert.equal(cardSummary(), '0 cards in Biology');
+  assert.equal(findAll(container, walk, (n) => n.className === 'card-item').length, 0);
+
+  saveCard('What is a mitochondrion?', 'Powerhouse of the cell');
+  assert.equal(cardSummary(), '1 card in Biology');
+  assert.equal(deckRepo.getCardCountsByDeck().get(deck.id), 1);
+  let items = findAll(container, walk, (n) => n.className === 'card-item');
+  assert.equal(items.length, 1);
+  assert.ok(find(items[0], walk, (n) => n.textContent === 'What is a mitochondrion?', 'saved front'));
+
+  saveCard('Define osmosis.', 'Movement of water');
+  assert.equal(cardSummary(), '2 cards in Biology');
+  assert.equal(findAll(container, walk, (n) => n.className === 'card-item').length, 2);
+
+  // Edit the first card.
+  items = findAll(container, walk, (n) => n.className === 'card-item');
+  find(items[0], walk, (n) => n.textContent === 'Edit card', 'Edit card action').click();
+  assert.equal(cardDialog.element.open, true);
+  const inputs = findAll(cardDialog.element, walk, (n) => n.tagName === 'TEXTAREA');
+  assert.equal(inputs[0].value, 'What is a mitochondrion?');
+  assert.equal(inputs[1].value, 'Powerhouse of the cell');
+  inputs[0].value = 'What is a mitochondrion? (edited)';
+  find(cardDialog.element, walk, (n) => n.tagName === 'FORM', 'card form').requestSubmit();
+  assert.equal(cardSummary(), '2 cards in Biology');
+  assert.ok(
+    find(container, walk, (n) => n.textContent === 'What is a mitochondrion? (edited)', 'edited card front')
+  );
+
+  // Delete the first card.
+  items = findAll(container, walk, (n) => n.className === 'card-item');
+  find(items[0], walk, (n) => n.textContent === 'Delete card', 'Delete card action').click();
+  assert.match(deleteDialog.element.textContent, /What is a mitochondrion\? \(edited\)/);
+  find(deleteDialog.element, walk, (n) => n.className.includes('btn--danger'), 'confirm delete').click();
+  assert.equal(cardSummary(), '1 card in Biology');
+  assert.equal(deckRepo.getCardCountsByDeck().get(deck.id), 1);
+  assert.equal(findAll(container, walk, (n) => n.className === 'card-item').length, 1);
+});

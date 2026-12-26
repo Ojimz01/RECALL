@@ -40,7 +40,7 @@ export function createCardFormDialog({ onSubmit }) {
   const submitButton = el('button', {
     type: 'submit',
     className: 'btn btn--primary',
-    text: 'Add flashcard',
+    text: 'Save Card',
   });
 
   const form = el('form', { className: 'form', novalidate: true }, [
@@ -48,19 +48,19 @@ export function createCardFormDialog({ onSubmit }) {
       el('label', {
         className: 'form-label',
         for: 'card-front',
-        text: 'Front — Question or term',
+        text: 'Front (question)',
       }),
       frontInput,
-      el('p', { className: 'form-hint', text: 'Required. Line breaks are kept.' }),
+      el('p', { className: 'form-hint', text: 'Required. Question or term. Line breaks are kept.' }),
     ]),
     el('div', { className: 'form-field' }, [
       el('label', {
         className: 'form-label',
         for: 'card-back',
-        text: 'Back — Answer or explanation',
+        text: 'Back (answer)',
       }),
       backInput,
-      el('p', { className: 'form-hint', text: 'Required. Line breaks are kept.' }),
+      el('p', { className: 'form-hint', text: 'Required. Answer or explanation. Line breaks are kept.' }),
     ]),
     errorNode,
     el('div', { className: 'dialog__footer' }, [
@@ -102,7 +102,7 @@ export function createCardFormDialog({ onSubmit }) {
     frontInput.value = card?.front ?? '';
     backInput.value = card?.back ?? '';
     dialogTitle.textContent = mode === 'edit' ? 'Edit card' : `Add flashcard to ${deck?.title ?? 'deck'}`;
-    submitButton.textContent = mode === 'edit' ? 'Save changes' : 'Add flashcard';
+    submitButton.textContent = 'Save Card';
     dialog.showModal();
     frontInput.focus();
   }

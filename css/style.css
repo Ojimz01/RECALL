@@ -283,6 +283,18 @@ textarea {
   color: var(--color-text);
 }
 
+.action-btn--primary {
+  border-color: #dcd4ff;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.action-btn--primary:hover {
+  border-color: var(--color-accent);
+  background: #e8e1ff;
+  color: var(--color-accent-strong);
+}
+
 .action-btn--danger:hover {
   border-color: #fecaca;
   background: var(--color-danger-soft);

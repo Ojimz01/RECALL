@@ -41,8 +41,12 @@ export function renderCardEditor(container, { deckId, ...context }) {
   const actions = el('div', { className: 'page-actions' }, [
     el(
       'button',
-      { type: 'button', className: 'btn btn--primary', onClick: () => context.onNewCard(deck) },
-      'Add flashcard'
+      {
+        type: 'button',
+        className: 'btn btn--primary card-editor__add-card',
+        onClick: () => context.onNewCard(deck),
+      },
+      '+ Add flashcard'
     ),
     cards.length > 0
       ? el('a', { className: 'btn btn--secondary', href: studyUrl }, 'Start studying')

@@ -157,7 +157,9 @@ records, progress derivation, cleanup, corrupt storage and unavailable storage.
 ## Quick start
 
 1. Click **Create deck** in the header or empty state and give it a title.
-2. Open the deck and click **Add flashcard** to add front and back text.
+2. Click **Add cards** on a deck card to open its card manager, then use
+   **+ Add flashcard** and **Save Card** to enter a question on the front and
+   an answer on the back.
 3. Click **Start studying**, flip each card (click or press Space), then choose
    **Remembered** or **Review again**.
 4. Check **Study progress** on the dashboard or deck pages; counts come from

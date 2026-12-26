@@ -1,7 +1,7 @@
 /**
  * Deck card component.
  * Shows the deck title, optional description, card count, progress and
- * clearly labelled edit/delete actions.
+ * clearly labelled add-cards, edit and delete actions.
  */
 
 import { el, createIcon } from '../utils/dom.js';
@@ -13,6 +13,17 @@ export function createDeckCard({ deck, cardCount = 0, progress = null, onEdit, o
     href: `#/decks/${encodeURIComponent(deck.id)}`,
     text: deck.title,
   });
+
+  const addCardsLink = el(
+    'a',
+    {
+      className: 'action-btn action-btn--primary deck-card__action deck-card__add-cards',
+      href: `#/decks/${encodeURIComponent(deck.id)}/cards`,
+      'aria-label': `Add cards to ${deck.title}`,
+      title: `Add flashcards to ${deck.title}`,
+    },
+    [createIcon('plus'), el('span', { text: 'Add cards' })]
+  );
 
   const editButton = el(
     'button',
@@ -65,7 +76,7 @@ export function createDeckCard({ deck, cardCount = 0, progress = null, onEdit, o
             text: `${progress.cardsStudied} studied · ${progress.remembered} remembered · ${progress.reviewAgain} review again`,
           })
         : null,
-      el('div', { className: 'deck-card__actions' }, [editButton, deleteButton]),
+      el('div', { className: 'deck-card__actions' }, [addCardsLink, editButton, deleteButton]),
     ]
   );
 }
