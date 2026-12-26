@@ -1,0 +1,207 @@
+/* ==========================================================================
+   Recall — study mode
+   A quiet, focused surface for one card at a time and the session summary.
+   ========================================================================== */
+
+.page--study {
+  max-width: 46rem;
+}
+
+.study__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.study__title {
+  font-size: 1.375rem;
+}
+
+.study__position {
+  margin-top: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.study__stage {
+  margin-top: var(--space-6);
+}
+
+/* Flashcard -------------------------------------------------------------- */
+
+.flashcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 15rem;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.flashcard:hover {
+  border-color: #cfc9e8;
+  border-left-color: #cfc9e8;
+}
+
+.flashcard.is-revealed {
+  border-left-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.flashcard__label {
+  color: var(--color-text-subtle);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.flashcard__text {
+  max-width: 38rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  animation: fade-in 140ms ease-out both;
+}
+
+/* Controls --------------------------------------------------------------- */
+
+.study-controls {
+  margin-top: var(--space-5);
+}
+
+.study__hint,
+.study__prompt,
+.study__status {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.study__prompt {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.study__rating-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.study__rate {
+  flex: 1 1 10rem;
+  min-height: 2.75rem;
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  font-size: 0.9375rem;
+}
+
+.study__rate:hover {
+  background: var(--color-surface);
+  border-color: #cfc9e8;
+}
+
+.study__rate.is-selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.study__rate--again.is-selected {
+  border-color: #d8a86a;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.study__status {
+  margin-top: var(--space-3);
+  font-size: 0.8125rem;
+}
+
+.study-controls .form-error {
+  margin-top: var(--space-3);
+}
+
+.study__navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.study__navigation .btn--ghost {
+  margin-left: auto;
+}
+
+/* Summary ---------------------------------------------------------------- */
+
+.study-summary {
+  max-width: 36rem;
+  margin-top: var(--space-4);
+}
+
+.study-summary__lead {
+  margin-top: var(--space-4);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.study-summary__note {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .flashcard {
+    min-height: 12rem;
+    padding: var(--space-5);
+  }
+
+  .flashcard__text {
+    font-size: 1.0625rem;
+  }
+
+  .study__navigation .btn--ghost {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .study-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard,
+  .flashcard__text {
+    transition: none;
+    animation: none;
+  }
+}

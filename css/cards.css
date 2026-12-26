@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Recall — flashcards
+   Search/sort toolbar, card manager list and card form dialog.
+   ========================================================================== */
+
+.deck-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-1);
+}
+
+.deck-toolbar__search {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+
+.deck-toolbar__sort {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 11rem;
+  cursor: pointer;
+}
+
+.deck-results .empty-state {
+  margin-top: var(--space-6);
+}
+
+.progress-line {
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-card__progress {
+  margin-top: var(--space-3);
+  color: var(--color-text-subtle);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card manager header ---------------------------------------------------- */
+
+.card-editor__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  max-width: none;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Card list -------------------------------------------------------------- */
+
+.card-list {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.card-item {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.card-item__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.card-item__number {
+  color: var(--color-text-subtle);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-item__actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.card-item__action .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.card-item__action--danger:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.card-item__sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.card-item__label {
+  color: var(--color-text-subtle);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card-item__text {
+  margin-top: var(--space-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* Card dialog ------------------------------------------------------------ */
+
+.dialog--card {
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.textarea--card {
+  min-height: 5rem;
+  line-height: 1.55;
+}
+
+/* Deck preview ----------------------------------------------------------- */
+
+.deck-preview {
+  max-width: 38rem;
+  margin-top: var(--space-7);
+}
+
+.deck-preview__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section-title {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.text-link {
+  color: var(--color-accent-strong);
+  font-size: 0.875rem;
+  font-weight: 550;
+  transition: color var(--transition);
+}
+
+.text-link:hover {
+  color: var(--color-accent);
+}
+
+.deck-preview__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-preview__item {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .deck-toolbar__sort {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .card-item__sides {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .card-item {
+    padding: var(--space-4);
+  }
+
+  .card-editor__header .btn,
+  .empty-state .btn {
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .card-editor__header .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-link {
+    transition: none;
+  }
+}

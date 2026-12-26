@@ -1,0 +1,10 @@
+{
+  "name": "recall",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Recall — a local-first flashcard and study web application.",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  }
+}

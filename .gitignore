@@ -1,0 +1,27 @@
+# Dependencies (none in Stage 1, reserved for future tooling)
+node_modules/
+
+# Environment and local secrets
+.env*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build / test output
+coverage/
+dist/
+.tmp/
+*.tmp
+*.temp
+
+# Local deployment metadata
+.vercel/
